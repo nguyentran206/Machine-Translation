@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getJson } from "../../lib/api";
 
 type Model = { id: string; display_name: string };
@@ -101,40 +101,59 @@ export default function Monitoring() {
       .catch(() => setError("Could not load the model list."));
   }, []);
 
-  const loadHistory = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  useEffect(() => {
+    let cancelled = false;
     const filter = queryString(period, modelId);
-    try {
-      const [nextSummary, nextSeries, nextEvents] = await Promise.all([
+    Promise.all([
         getJson<Summary>(`/api/v1/metrics/summary${filter}`),
         getJson<{ points: TimePoint[] }>(`/api/v1/metrics/timeseries${filter}`),
         getJson<{ events: InferenceEvent[] }>(
           `/api/v1/metrics/events${queryString(period, modelId, offset)}`,
         ),
-      ]);
-      setSummary(nextSummary);
-      setSeries(nextSeries.points);
-      setEvents(nextEvents.events);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Monitoring data is unavailable.");
-    } finally {
-      setLoading(false);
-    }
-  }, [modelId, offset, period]);
+      ])
+      .then(([nextSummary, nextSeries, nextEvents]) => {
+        if (cancelled) return;
+        setSummary(nextSummary);
+        setSeries(nextSeries.points);
+        setEvents(nextEvents.events);
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : "Monitoring data is unavailable.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-  useEffect(() => {
-    void loadHistory();
-  }, [loadHistory, refresh]);
+    return () => {
+      cancelled = true;
+    };
+  }, [modelId, offset, period, refresh]);
+
+  function startReload() {
+    setLoading(true);
+    setError("");
+    setRefresh((value) => value + 1);
+  }
 
   function changePeriod(value: string) {
+    setLoading(true);
+    setError("");
     setPeriod(value);
     setOffset(0);
   }
 
   function changeModel(value: string) {
+    setLoading(true);
+    setError("");
     setModelId(value);
     setOffset(0);
+  }
+
+  function changePage(value: number) {
+    setLoading(true);
+    setError("");
+    setOffset(value);
   }
 
   return (
@@ -166,7 +185,7 @@ export default function Monitoring() {
             ))}
           </select>
         </label>
-        <button className="button secondary" onClick={() => setRefresh((value) => value + 1)} disabled={loading}>
+        <button className="button secondary" onClick={startReload} disabled={loading}>
           {loading ? "Loading…" : "Refresh"}
         </button>
       </section>
@@ -244,9 +263,9 @@ export default function Monitoring() {
               </div>
             ) : <p className="muted">No inference requests recorded in this time range.</p>}
             <div className="actions">
-              <button className="button secondary" disabled={loading || offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>Previous</button>
+              <button className="button secondary" disabled={loading || offset === 0} onClick={() => changePage(Math.max(0, offset - PAGE_SIZE))}>Previous</button>
               <span className="muted">Showing {events.length ? offset + 1 : 0}–{offset + events.length}</span>
-              <button className="button secondary" disabled={loading || events.length < PAGE_SIZE} onClick={() => setOffset(offset + PAGE_SIZE)}>Next</button>
+              <button className="button secondary" disabled={loading || events.length < PAGE_SIZE} onClick={() => changePage(offset + PAGE_SIZE)}>Next</button>
             </div>
           </section>
         </>
