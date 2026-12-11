@@ -16,7 +16,7 @@ ViTranslate Lab is a Vietnamese-to-English machine translation research project 
 
 The project owner implemented the research pipeline across data preparation, training, preference optimization, evaluation, and checkpoint publishing (project-brief statement). The repository preserves the original notebooks as research artifacts. This application layer makes their evidence inspectable and provides a backend that can load the publicly listed ViT5 checkpoint on demand.
 
-> Research outputs and a public model page are available. One local Docker inference returned a translation successfully; the application has not been deployed or smoke-tested on a hosted service.
+> Deployment status (2026-12-11): the frontend is deployed on Vercel and the FastAPI service is deployed on Google Cloud Run, as confirmed by the project owner. The owner verified `/health/live`, `/health/ready`, and `/api/v1/models` on Cloud Run. Readiness reported `model_loaded: false` (models load lazily), and `/api/v1/models` returned HTTP 200. A production browser translation and persisted monitoring-history round trip still need a recorded end-to-end check.
 
 ## Research questions
 
@@ -65,7 +65,7 @@ flowchart LR
 
 ## Model and training
 
-ViT5-base is an encoder-decoder text-to-text Transformer. The notebooks load it with `AutoModelForSeq2SeqLM` and `AutoTokenizer`. The public [ViT5 Translation v2.3 checkpoint](https://huggingface.co/nguyentran206/vit5-translation-vi2en-v2.3) is publicly listed and provides Transformers loading instructions. The page reports approximately 0.2B parameters and no hosted inference provider; this project backend loads it from the Hub when configured. Its checkpoint revision and actual inference behavior have not been verified locally.
+ViT5-base is an encoder-decoder text-to-text Transformer. The notebooks load it with `AutoModelForSeq2SeqLM` and `AutoTokenizer`. The public [ViT5 Translation v2.3 checkpoint](https://huggingface.co/nguyentran206/vit5-translation-vi2en-v2.3) is publicly listed and provides Transformers loading instructions. The page reports approximately 0.2B parameters and no hosted inference provider; this project backend loads it from the Hub when configured. One local Docker inference returned a translation. The Cloud Run readiness check reported `model_loaded: false`, so live model loading occurs on demand and a successful production translation should be checked separately.
 
 SFT code uses `Seq2SeqTrainer`. Logged configurations include learning rate 1e-4, 64-token inputs/targets, mixed precision, and either 10 epochs/batch 32 for 200K runs or 3 epochs/batch 16 for 400K runs, with gradient accumulation 2. Checkpoint-selection strategy and some run-specific settings vary. Kaggle T4 hardware is stated in the project brief; per-run duration is not consistently available.
 
@@ -93,24 +93,24 @@ Saved model-generated evaluator comments for the 400K runs mention literal or do
 
 Requirements: Node.js 20.9+, npm, Python 3.11+ for the backend. Model inference downloads roughly a 0.2B-parameter checkpoint and needs network access on first load.
 
-```powershell
+```cmd
 # Backend
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+call .venv\Scripts\activate.bat
 pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
 pip install -r requirements.txt
-Copy-Item .env.example .env
+copy .env.example .env
 uvicorn app.main:app --reload
 
 # Frontend, in another terminal
 cd frontend
 npm ci
-Copy-Item .env.example .env.local
+copy .env.example .env.local
 npm run dev
 ```
 
-Frontend defaults to `http://localhost:8000`. See [deployment instructions](docs/deployment.md) for Docker, Vercel, Hugging Face Spaces, and Supabase-backed monitoring history.
+Frontend defaults to `http://localhost:8000`. See [deployment instructions](docs/deployment.md) for local Docker, the deployed Cloud Run API and Vercel frontend, optional Hugging Face Spaces hosting, and Supabase-backed monitoring history.
 
 To run the lightweight backend test suite, install `backend/requirements-test.txt` in the environment and run `python -m pytest -q` from `backend/`. Frontend checks are `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/`.
 
@@ -163,10 +163,10 @@ The notebooks are preserved at repository root and under `DPO/`; run them manual
 - The DPO evaluation and hyperparameters are not reproducible from saved artifacts, so no DPO improvement claim is made.
 - Several evaluation outputs do not preserve an exact dataset revision, split fingerprint, or sample count.
 - Synthetic data retained counts and contamination checks are incomplete.
-- A public checkpoint listing is not proof of a deployed service; free CPU hosting may have slow cold starts and constrained memory.
+- Cloud Run and Vercel deployment are owner-confirmed; a successful production translation and persisted monitoring-history round trip have not been recorded in this repository. Free CPU hosting may have slow cold starts and constrained memory.
 - Long inputs are rejected when they exceed configured token limits; they are not silently truncated.
 - Translation can lose nuance or mishandle names and domain-specific terminology. Do not submit sensitive or safety-critical text.
-- This repository does not claim the frontend/backend are deployed or production-ready.
+- Deployment does not by itself establish production readiness. Review the remaining end-to-end verification, data retention, and operational limitations in [`docs/deployment.md`](docs/deployment.md) and [`docs/monitoring.md`](docs/monitoring.md).
 
 ## References
 

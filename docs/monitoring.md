@@ -12,6 +12,8 @@ Without Supabase credentials, events and feedback stay in a bounded in-memory st
 
 When both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured, a bounded background worker writes inference events and feedback to Supabase. The backend samples CPU and memory every 60 seconds and writes snapshots to `resource_samples`. Inference event writes use `request_id` for idempotent upsert and retry transient failures three times. Events may still be lost if the queue fills, the host terminates abruptly, or the database remains unavailable.
 
+The deployed Cloud Run readiness response reported `telemetry_storage: supabase`, so the service selected persistent mode. This readiness value does not prove an event was written or that the dashboard successfully read it. The production write/read path still needs to be confirmed by translating a sentence, refreshing Monitoring, and checking that the event remains available after a backend restart.
+
 In this mode, the dashboard reads persistent data through backend RPC calls. It supports 24-hour, 7-day, 30-day, and all-history ranges, an optional model filter, time-bucket aggregates, and paginated recent events. Service-role credentials remain on the backend; the browser never accesses Supabase directly.
 
 Apply both migrations in order:
