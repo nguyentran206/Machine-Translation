@@ -12,6 +12,8 @@ models:
 
 # ViTranslate Lab
 
+🌐 **Live demo:** [machine-translation-bay.vercel.app](https://machine-translation-bay.vercel.app)
+
 ViTranslate Lab is a Vietnamese-to-English machine translation research project built around VietAI ViT5-base. It studies supervised fine-tuning (SFT), synthetic parallel-data augmentation, and Direct Preference Optimization (DPO), and packages the documented experiments with an interactive model service and portfolio interface.
 
 The project owner implemented the research pipeline across data preparation, training, preference optimization, evaluation, and checkpoint publishing (project-brief statement). The repository preserves the original notebooks as research artifacts. This application layer makes their evidence inspectable and provides a backend that can load the publicly listed ViT5 checkpoint on demand.
