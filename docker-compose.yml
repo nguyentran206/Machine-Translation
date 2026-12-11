@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:7860"
+    env_file:
+      - backend/.env
+    environment:
+      MODEL_REGISTRY_PATH: /data/registry/models.json
+      EXPERIMENTS_PATH: /data/registry/experiments.json
+      HF_HOME: /data/huggingface
+    volumes:
+      - hf-cache:/data/huggingface
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - backend
+volumes:
+  hf-cache:

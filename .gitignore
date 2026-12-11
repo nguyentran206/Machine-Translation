@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Runtime configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+backend/.cache/
+
+# Model and generated data artifacts
+benchmark-results/
+*.safetensors
+*.pt
+*.bin
+

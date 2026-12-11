@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" role="img" aria-labelledby="title desc">
+  <title id="title">Saved SFT metrics by dataset group</title>
+  <desc id="desc">Separate 0 to 100 metric panels for the 200K and 400K original and synthetic SFT experiments. DPO is omitted because its saved metric attribution is unresolved.</desc>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#183036}.title{font-size:22px;font-weight:700}.subtitle{font-size:12px;fill:#617277}.panel{fill:#fff;stroke:#dce5e0;stroke-width:1}.panel-title{font-size:16px;font-weight:700}.label{font-size:12px}.small{font-size:10px;fill:#617277}.axis{stroke:#cbd7d1;stroke-width:1}.orig{stroke:#49616a;fill:#49616a}.syn{stroke:#0d806d;fill:#0d806d}.bar{stroke-width:3}.dot{stroke:none}.note{font-size:11px;fill:#765a14}
+  </style>
+  <text x="28" y="34" class="title">Saved SFT evaluation outputs</text>
+  <text x="28" y="55" class="subtitle">BLEU, chrF, and ROUGE-L are shown on their reported 0–100 scales (ROUGE-L multiplied by 100).</text>
+  <circle cx="694" cy="34" r="5" class="orig"/><text x="706" y="38" class="small">Original data</text>
+  <circle cx="806" cy="34" r="5" class="syn"/><text x="818" y="38" class="small">With synthetic data</text>
+  <rect x="24" y="76" width="452" height="280" rx="10" class="panel"/>
+  <rect x="504" y="76" width="452" height="280" rx="10" class="panel"/>
+  <text x="46" y="105" class="panel-title">200K group</text>
+  <text x="526" y="105" class="panel-title">400K group</text>
+  <text x="46" y="126" class="small">Separate saved test output</text>
+  <text x="526" y="126" class="small">Separate saved test output</text>
+  <g class="small"><text x="168" y="151">0</text><text x="277" y="151">50</text><text x="388" y="151">100</text><text x="648" y="151">0</text><text x="757" y="151">50</text><text x="868" y="151">100</text></g>
+  <g class="axis"><line x1="170" y1="158" x2="410" y2="158"/><line x1="170" y1="158" x2="170" y2="318"/><line x1="290" y1="158" x2="290" y2="318"/><line x1="410" y1="158" x2="410" y2="318"/><line x1="650" y1="158" x2="890" y2="158"/><line x1="650" y1="158" x2="650" y2="318"/><line x1="770" y1="158" x2="770" y2="318"/><line x1="890" y1="158" x2="890" y2="318"/></g>
+  <g class="label"><text x="48" y="190">BLEU</text><text x="48" y="242">chrF</text><text x="48" y="294">ROUGE-L</text><text x="528" y="190">BLEU</text><text x="528" y="242">chrF</text><text x="528" y="294">ROUGE-L</text></g>
+  <g class="bar orig"><line x1="170" y1="180" x2="329.63" y2="180"/><circle cx="329.63" cy="180" r="5" class="dot"/><line x1="170" y1="232" x2="358.54" y2="232"/><circle cx="358.54" cy="232" r="5" class="dot"/><line x1="170" y1="284" x2="371.63" y2="284"/><circle cx="371.63" cy="284" r="5" class="dot"/></g>
+  <g class="bar syn"><line x1="170" y1="194" x2="329.50" y2="194"/><circle cx="329.50" cy="194" r="5" class="dot"/><line x1="170" y1="246" x2="358.56" y2="246"/><circle cx="358.56" cy="246" r="5" class="dot"/><line x1="170" y1="298" x2="371.47" y2="298"/><circle cx="371.47" cy="298" r="5" class="dot"/></g>
+  <g class="bar orig"><line x1="650" y1="180" x2="743.28" y2="180"/><circle cx="743.28" cy="180" r="5" class="dot"/><line x1="650" y1="232" x2="795.65" y2="232"/><circle cx="795.65" cy="232" r="5" class="dot"/><line x1="650" y1="284" x2="799.48" y2="284"/><circle cx="799.48" cy="284" r="5" class="dot"/></g>
+  <g class="bar syn"><line x1="650" y1="194" x2="743.25" y2="194"/><circle cx="743.25" cy="194" r="5" class="dot"/><line x1="650" y1="246" x2="795.66" y2="246"/><circle cx="795.66" cy="246" r="5" class="dot"/><line x1="650" y1="298" x2="799.53" y2="298"/><circle cx="799.53" cy="298" r="5" class="dot"/></g>
+  <g class="small"><text x="335" y="181">66.51</text><text x="335" y="198">66.46</text><text x="364" y="233">78.56</text><text x="364" y="250">78.57</text><text x="377" y="285">84.01</text><text x="377" y="302">83.94</text><text x="749" y="181">38.87</text><text x="749" y="198">38.85</text><text x="802" y="233">60.69</text><text x="802" y="250">60.69</text><text x="806" y="285">62.28</text><text x="806" y="302">62.30</text></g>
+  <text x="28" y="384" class="note">Evaluation split identities and sample counts are not fully aligned. Read each panel within its group; do not treat cross-group differences as controlled comparisons.</text>
+  <text x="28" y="404" class="small">DPO results are omitted because saved outputs are duplicated or ambiguously attributed. Source: docs/experiment-evidence.md.</text>
+</svg>

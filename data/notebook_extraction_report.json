@@ -1,0 +1,161 @@
+{
+  "notebooks": [
+    {
+      "notebook": "mt_nonsythetic_vi_en_data200k.ipynb",
+      "metrics": [
+        {
+          "cell": 82,
+          "source_excerpt": "bleu = evaluate.load(\"sacrebleu\")\nchrf = evaluate.load(\"chrf\")\nrouge = evaluate.load(\"rouge\")\n\nbleu_res = bleu.compute(predictions=preds, references=refs)\nchrf_res = chrf.compute(p",
+          "metrics": {
+            "bleu": 66.51366626317409,
+            "chrf": 78.55802218093561,
+            "rougeL": 0.8401359338777186
+          }
+        },
+        {
+          "cell": 83,
+          "source_excerpt": "test_results = trainer.evaluate(eval_dataset=test_tok)\ntest_loss = test_results[\"eval_loss\"]\ntest_ppl = math.exp(test_loss)\nprint(\"Test Perplexity:\", test_ppl)",
+          "metrics": {
+            "perplexity": 6.160960283196998
+          }
+        },
+        {
+          "cell": 92,
+          "source_excerpt": "import numpy as np\n\nclean_scores = [s for s in llm_scores if s is not None]\n\nfinal_score = np.nanmean(clean_scores)\nprint(\"LLM-based Score:\", final_score)",
+          "metrics": {
+            "llm_score": null
+          }
+        }
+      ]
+    },
+    {
+      "notebook": "mt_sythetic_vi_en_data200k.ipynb",
+      "metrics": [
+        {
+          "cell": 96,
+          "source_excerpt": "bleu = evaluate.load(\"sacrebleu\")\nchrf = evaluate.load(\"chrf\")\nrouge = evaluate.load(\"rouge\")\n\nbleu_res = bleu.compute(predictions=preds, references=refs)\nchrf_res = chrf.compute(p",
+          "metrics": {
+            "bleu": 66.45956352860706,
+            "chrf": 78.56653358982047,
+            "rougeL": 0.8394493647343156
+          }
+        },
+        {
+          "cell": 97,
+          "source_excerpt": "test_results = trainer.evaluate(eval_dataset=test_tok)\ntest_loss = test_results[\"eval_loss\"]\ntest_ppl = math.exp(test_loss)\nprint(\"Test Perplexity:\", test_ppl)",
+          "metrics": {
+            "perplexity": 6.133248337424947
+          }
+        }
+      ]
+    },
+    {
+      "notebook": "mt_nonsythetic_vi_en_data400k.ipynb",
+      "metrics": [
+        {
+          "cell": 80,
+          "source_excerpt": "bleu = evaluate.load(\"sacrebleu\")\nchrf = evaluate.load(\"chrf\")\nrouge = evaluate.load(\"rouge\")\n\nbleu_res = bleu.compute(predictions=preds, references=refs)\nchrf_res = chrf.compute(p",
+          "metrics": {
+            "bleu": 38.867884766285115,
+            "chrf": 60.68898989411334,
+            "rougeL": 0.6228390168258264
+          }
+        },
+        {
+          "cell": 85,
+          "source_excerpt": "test_loss = test_results[\"eval_loss\"]\ntest_ppl = math.exp(test_loss)\nprint(\"Test Perplexity:\", test_ppl)",
+          "metrics": {
+            "perplexity": 10.869001108314373
+          }
+        },
+        {
+          "cell": 95,
+          "source_excerpt": "import numpy as np\n\nclean_scores = [s for s in llm_scores if s is not None]\n\nfinal_score = np.nanmean(clean_scores)\nprint(\"LLM-based Score:\", final_score)\nprint(\"LLM-based Comments",
+          "metrics": {
+            "llm_score": 7.215
+          }
+        }
+      ]
+    },
+    {
+      "notebook": "mt_sythetic_vi_en_data400k.ipynb",
+      "metrics": [
+        {
+          "cell": 97,
+          "source_excerpt": "bleu = evaluate.load(\"sacrebleu\")\nchrf = evaluate.load(\"chrf\")\nrouge = evaluate.load(\"rouge\")\n\nbleu_res = bleu.compute(predictions=preds, references=refs)\nchrf_res = chrf.compute(p",
+          "metrics": {
+            "bleu": 38.852528981441885,
+            "chrf": 60.69193645784501,
+            "rougeL": 0.623019962728624
+          }
+        },
+        {
+          "cell": 102,
+          "source_excerpt": "test_loss = test_results[\"eval_loss\"]\ntest_ppl = math.exp(test_loss)\nprint(\"Test Perplexity:\", test_ppl)",
+          "metrics": {
+            "perplexity": 10.858436040886435
+          }
+        },
+        {
+          "cell": 111,
+          "source_excerpt": "import numpy as np\n\nclean_scores = [s for s in llm_scores if s is not None]\n\nfinal_score = np.nanmean(clean_scores)\nprint(\"LLM-based Score:\", final_score)\nprint(\"LLM-based Comments",
+          "metrics": {
+            "llm_score": 7.3
+          }
+        }
+      ]
+    },
+    {
+      "notebook": "DPO/dpo_mt_nonsythetic_vi_en_data400k_final.ipynb",
+      "metrics": [
+        {
+          "cell": 108,
+          "source_excerpt": "bleu = evaluate.load(\"sacrebleu\")\nchrf = evaluate.load(\"chrf\")\nrouge = evaluate.load(\"rouge\")\n\nbleu_res = bleu.compute(predictions=preds, references=refs)\nchrf_res = chrf.compute(p",
+          "metrics": {
+            "bleu": 38.59884350933488,
+            "chrf": 60.70558025881474,
+            "rougeL": 0.6221217502289262
+          }
+        },
+        {
+          "cell": 123,
+          "source_excerpt": "import numpy as np\n\nclean_scores = [s for s in llm_scores if s is not None]\n\nfinal_score = np.nanmean(clean_scores)\nprint(\"LLM-based Score:\", final_score)\nprint(\"LLM-based Comments",
+          "metrics": {
+            "llm_score": 7.215
+          }
+        }
+      ]
+    },
+    {
+      "notebook": "DPO/dpo_mt_sythetic_vi_en_data400k_final.ipynb",
+      "metrics": [
+        {
+          "cell": 103,
+          "source_excerpt": "bleu = evaluate.load(\"sacrebleu\")\nchrf = evaluate.load(\"chrf\")\nrouge = evaluate.load(\"rouge\")\n\nbleu_res = bleu.compute(predictions=preds, references=refs)\nchrf_res = chrf.compute(p",
+          "metrics": {
+            "bleu": 38.6132565140804,
+            "chrf": 60.733495066579565,
+            "rougeL": 0.6221617629773311
+          }
+        },
+        {
+          "cell": 108,
+          "source_excerpt": "# test_loss = test_results[\"eval_loss\"]\n# test_ppl = math.exp(test_loss)\n# print(\"Test Perplexity:\", test_ppl)",
+          "metrics": {
+            "perplexity": 10.858436040886435
+          }
+        },
+        {
+          "cell": 117,
+          "source_excerpt": "import numpy as np\n\nclean_scores = [s for s in llm_scores if s is not None]\n\nfinal_score = np.nanmean(clean_scores)\nprint(\"LLM-based Score:\", final_score)\nprint(\"LLM-based Comments",
+          "metrics": {
+            "llm_score": 7.3
+          }
+        }
+      ]
+    }
+  ],
+  "missing_notebooks": [],
+  "registry": "data/experiments.json",
+  "registry_validation_errors": []
+}

@@ -1,0 +1,3 @@
+export const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+export async function getJson<T>(path: string): Promise<T> { const r=await fetch(`${API}${path}`,{cache:"no-store",signal:AbortSignal.timeout(30000)}); if(!r.ok) throw new Error(`Backend returned ${r.status}`); return r.json() as Promise<T>; }
+export async function postJson<T>(path:string,body:unknown):Promise<T>{const r=await fetch(`${API}${path}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});const data=await r.json();if(!r.ok)throw new Error(data.detail?.message??data.detail?.detail??`Backend returned ${r.status}`);return data as T;}

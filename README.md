@@ -1,170 +1,178 @@
 ---
-library_name: transformers
-tags:
-- trl
-- sft
-- dpo
-- translation
-- vit5
-- encoder-decoder
-- machine-translation
-- text2text-generation
-- vietai
-language:
-- en
-- vi
-metrics:
-- bleu
-- chrf
-base_model:
-- VietAI/vit5-base
-pipeline_tag: translation
-datasets:
-- Eugenememe/mix-en-vi-500k
+title: ViTranslate Lab
+emoji: 🌐
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+models:
+  - nguyentran206/vit5-translation-vi2en-v2.3
 ---
 
-# ViT5 Translation Model
+# ViTranslate Lab
 
-A sequence-to-sequence translation model based on **VietAI ViT5-base**, fine-tuned for **Vietnamese to English machine translation**.  
-This model is intended for general-purpose translation tasks, both academic and production-oriented.
+ViTranslate Lab is a Vietnamese-to-English machine translation research project built around VietAI ViT5-base. It studies supervised fine-tuning (SFT), synthetic parallel-data augmentation, and Direct Preference Optimization (DPO), and packages the documented experiments with an interactive model service and portfolio interface.
 
----
+The project owner implemented the research pipeline across data preparation, training, preference optimization, evaluation, and checkpoint publishing (project-brief statement). The repository preserves the original notebooks as research artifacts. This application layer makes their evidence inspectable and provides a backend that can load the publicly listed ViT5 checkpoint on demand.
 
-## Model Details
+> Research outputs and a public model page are available. One local Docker inference returned a translation successfully; the application has not been deployed or smoke-tested on a hosted service.
 
-### Model Description
+## Research questions
 
-This model is an encoder–decoder Transformer designed for text-to-text generation tasks such as translation.  
-It is fine-tuned from **VietAI/vit5-base**, and trained in two stages:
+- How does adding synthetic data relate to results within the 200K and 400K experiment groups?
+- What can be concluded about DPO on the 400K models when the saved evaluation evidence is ambiguous?
+- How do BLEU, chrF, ROUGE-L, and model-graded judgments describe different aspects of translation?
+- What compute and training details are documented, and which are missing?
 
-1. **Supervised Fine-Tuning (SFT)** using bilingual English–Vietnamese data  
-2. **Preference-based Reinforcement Learning using DPO (Direct Preference Optimization)**  
-   to improve translation quality, fluency, and human preference alignment.
+## Experiments and evidence
 
-- **Developed by:** tnguyen20604  
-- **Funded by [optional]:** N/A  
-- **Shared by:** tnguyen20604  
-- **Model type:** Encoder–Decoder (Text-to-Text Transformer)  
-- **Language(s):** Vietnamese, English  
-- **License:** apache-2.0  
-- **Fine-tuned from:** VietAI/vit5-base  
+The six experiment configurations are registered in [`data/experiments.json`](data/experiments.json). Every reported metric includes a notebook/cell reference in [`docs/experiment-evidence.md`](docs/experiment-evidence.md). Missing values are `null`.
 
----
+| Experiment | BLEU | chrF | ROUGE-L | Test perplexity | Evidence note |
+|---|---:|---:|---:|---:|---|
+| 200K original SFT | 66.5137 | 78.5580 | 0.8401 | 6.1610 | Saved test output; exact sample count absent |
+| 200K synthetic SFT | 66.4596 | 78.5665 | 0.8394 | 6.1332 | Saved test output; exact sample count absent |
+| 400K original SFT | 38.8679 | 60.6890 | 0.6228 | 10.8690 | Notebook split seed 42; output corpus identity needs confirmation |
+| 400K synthetic SFT | 38.8525 | 60.6919 | 0.6230 | 10.8584 | Saved processed split has 48,569 test rows |
+| 400K original SFT + DPO | — | — | — | — | Notebook metric attribution is unresolved |
+| 400K synthetic SFT + DPO | — | — | — | — | Saved metric output duplicates the synthetic SFT output exactly |
 
-## Model Sources
+The 200K and 400K metrics are not directly comparable because the dataset and evaluation conditions differ. SFT metric differences are small and do not support a broad claim that synthetic data improves quality. DPO gains are not claimed. The 400K SFT LLM-based scores (7.215 on 200 examples and 7.3 on 100 examples) are model judgments, not human ratings. `Report_NLP_Endterm.pdf` identifies Gemini 2.5 Flash as the evaluator and lists adequacy, fluency, and faithfulness as scoring criteria on a 0–10 scale; the exact prompt and run configuration are not preserved. An attempted 200K LLM evaluation returned NaN after rate-limit errors.
 
-- **Repository:** https://huggingface.co/tnguyen20604/vit5-translation-vi2en-v2.3 
-- **Base Model:** https://huggingface.co/VietAI/vit5-base  
-- **Dataset:** https://huggingface.co/datasets/Eugenememe/mix-en-vi-500k  
-- **Synthetic Dataset:** https://www.kaggle.com/datasets/nguyentran20604/synthentic-data  
+![Saved SFT metric outputs, separated by dataset group](docs/assets/sft-metric-results.svg)
 
----
+## Data and preprocessing
 
-## Synthetic Data
+- 200K source: [`harouzie/vi_en-translation`](https://huggingface.co/datasets/harouzie/vi_en-translation). A saved source output reports 203,272 train, 25,409 test, and 25,409 validation rows. Its current dataset page lists MIT; verify upstream source-data terms before redistribution.
+- 400K source: [`Eugenememe/mix-en-vi-500k`](https://huggingface.co/datasets/Eugenememe/mix-en-vi-500k). A saved source output reports 495,942 train and 55,105 validation rows. The notebooks split train with 10% test and seed 42. The current dataset page does not display a clear license.
+- Synthetic source is identified in the historical model card as [a Kaggle dataset](https://www.kaggle.com/datasets/nguyentran20604/synthentic-data). The brief says approximately 5,000 samples were prepared per dataset configuration before filtering; exact retained counts are not available for all runs.
+- Synthetic dataset licensing and generated-content terms were not verified; the Kaggle page was inaccessible to the browser check.
+- Notebook preprocessing cleans and normalizes text, checks languages, and creates Vietnamese input / English target examples. SFT tokenization uses the `vi_en: ` task prefix and 64-token maximum lengths with truncation.
+- Exact filter counts, deduplication coverage, contamination checks, and source/synthetic joins are not consistently recorded. Review the notebooks before reproducing historical results.
 
-In addition to real bilingual corpora, this model uses synthetic English–Vietnamese parallel data to improve robustness and domain coverage.
+```mermaid
+flowchart LR
+  A[Public parallel corpus] --> C[Notebook cleanup and language checks]
+  B[Synthetic parallel pairs] --> C
+  C --> D[Vi to En fields and vi_en prefix]
+  D --> E[64-token SFT tokenization]
+  E --> F[ViT5-base Seq2SeqTrainer]
+  F --> G[Saved checkpoints and offline metrics]
+  G --> H[Optional chosen/rejected preference pairs]
+  H --> I[TRL DPOTrainer]
+```
 
-### Synthetic Dataset
+## Model and training
 
-- Source: https://www.kaggle.com/datasets/nguyentran20604/synthentic-data  
-- Contains machine-generated English ↔ Vietnamese sentence pairs.
-- Designed to expand linguistic diversity and reduce overfitting.
+ViT5-base is an encoder-decoder text-to-text Transformer. The notebooks load it with `AutoModelForSeq2SeqLM` and `AutoTokenizer`. The public [ViT5 Translation v2.3 checkpoint](https://huggingface.co/nguyentran206/vit5-translation-vi2en-v2.3) is publicly listed and provides Transformers loading instructions. The page reports approximately 0.2B parameters and no hosted inference provider; this project backend loads it from the Hub when configured. Its checkpoint revision and actual inference behavior have not been verified locally.
 
-### Synthetic Data Generation Process
+SFT code uses `Seq2SeqTrainer`. Logged configurations include learning rate 1e-4, 64-token inputs/targets, mixed precision, and either 10 epochs/batch 32 for 200K runs or 3 epochs/batch 16 for 400K runs, with gradient accumulation 2. Checkpoint-selection strategy and some run-specific settings vary. Kaggle T4 hardware is stated in the project brief; per-run duration is not consistently available.
 
-1. Prompting a large LLM (such as GPT/Qwen) to produce bilingual sentence pairs  
-2. Filtering for quality, hallucination, and alignment  
-3. Normalizing formatting and cleaning noise  
-4. Converting to structured Seq2Seq training data
+DPO is direct preference optimization, not conventional online reinforcement learning. The DPO notebooks call TRL `DPOTrainer` for encoder-decoder ViT5 and load JSONL records with `prompt`, `chosen`, and `rejected`. The visible `DPOConfig` only sets `output_dir`, so beta, optimizer, learning rate, epochs, batch size, TRL version, and any encoder-decoder adaptation are not reproducibly established. The preference data’s selection and scoring provenance are also incomplete. See [`docs/model-card.md`](docs/model-card.md).
 
-### Purpose
+## Application
 
-- improve generalization on unseen sentence patterns  
-- add rare vocabulary and paraphrase diversity  
-- boost translation fluency and consistency  
+The monorepo contains a Next.js portfolio interface and FastAPI inference API. The API uses an allowlisted model registry, lazy model loading, CPU/GPU selection, token-limit checks, comparison with partial failures, and privacy-preserving inference telemetry. Offline experiment evidence remains separate from live request metrics. Monitoring can use bounded process memory locally or persist inference history, resource snapshots, and feedback to Supabase; the dashboard supports time/model filters, summaries, time buckets, and paginated event history.
 
----
+```mermaid
+flowchart LR
+  U[Browser] --> N[Next.js frontend]
+  N -->|configured backend URL| A[FastAPI]
+  A --> R[Allowlisted model registry]
+  R --> H[Hugging Face checkpoint]
+  A --> T[Local or Supabase telemetry]
+  N --> E[Static offline experiment registry]
+```
 
-## Reinforcement Learning with DPO
+## Error analysis
 
-After supervised fine-tuning, the model is further optimized using **Direct Preference Optimization (DPO)**.
+Saved model-generated evaluator comments for the 400K runs mention literal or domain-specific police-unit terminology, a mistranslation of “đánh động” as “touch,” and pronoun/number alignment. These are LLM-judge observations, not human review. The notebooks do not preserve a complete, consistently traceable set of source/prediction/reference triples for every experiment, so this project does not invent translation examples or claim measured error rates from those comments.
 
-### DPO Objective
+## Local development
 
-DPO uses a dataset of **chosen vs. rejected translations**, allowing the model to:
+Requirements: Node.js 20.9+, npm, Python 3.11+ for the backend. Model inference downloads roughly a 0.2B-parameter checkpoint and needs network access on first load.
 
-- prefer outputs closer to human preference  
-- avoid unnatural translations  
-- reduce hallucination and inconsistent phrasing  
+```powershell
+# Backend
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --reload
 
-### DPO Training Data
+# Frontend, in another terminal
+cd frontend
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+```
 
-The preference dataset was constructed by:
+Frontend defaults to `http://localhost:8000`. See [deployment instructions](docs/deployment.md) for Docker, Vercel, Hugging Face Spaces, and Supabase-backed monitoring history.
 
-1. Generating multiple candidate translations  
-2. Using a stronger LLM to score and select:  
-   - **chosen** = preferred, more fluent, more accurate translation  
-   - **rejected** = less accurate or unnatural translation  
-3. Formatting into DPO tuples:
-{
-"prompt": "<source_sentence>",
-"chosen": "<better_translation>",
-"rejected": "<worse_translation>"
-}
+To run the lightweight backend test suite, install `backend/requirements-test.txt` in the environment and run `python -m pytest -q` from `backend/`. Frontend checks are `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/`.
 
-### Impact of DPO
+## API
 
-- improves fluency and human-likeness  
-- reduces literal / robotic translation patterns  
-- encourages coherent phrasing  
-- increases BLEU and chrF scores  
+- `GET /health/live` and `GET /health/ready`
+- `GET /api/v1/models` and `GET /api/v1/experiments`
+- `POST /api/v1/translate` with `{ "text": "...", "model_id": "published-vit5-v2.3" }`
+- `POST /api/v1/compare` with text and a bounded list of model IDs
+- `GET /api/v1/metrics/summary` and `/api/v1/metrics/timeseries`
+- `POST /api/v1/feedback`
 
----
+See the OpenAPI document at `/docs` when the backend is running. Raw text is not stored by default.
 
-## Uses
+## Reproducibility and repository
 
-### Direct Use
-- Machine translation Viet → Eng  
-- Text rewriting (via Seq2Seq generation)  
-- Academic NLP experiments  
-- MT benchmarking  
+The notebooks are preserved at repository root and under `DPO/`; run them manually in their original hosted environment and in their documented order. They contain interactive cells and external dataset/model requirements. **Do not run training cells as part of application setup.**
 
-### Downstream Use
-- Fine-tuning cho các domain đặc thù (y tế, pháp lý, kỹ thuật)  
-- Tích hợp vào chatbot hoặc ứng dụng đa ngôn ngữ  
+```text
+.
+├── .github/workflows/ci.yml
+├── backend/
+│   ├── app/{core,monitoring,schemas,services}/ plus main.py
+│   ├── tests/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── requirements-test.txt
+├── data/{experiments,models,translation_examples,notebook_extraction_report}.json
+├── docs/
+│   ├── assets/sft-metric-results.svg
+│   └── acceptance-checklist.md, deployment.md, experiment-evidence.md,
+│       implementation-plan.md, model-card.md, monitoring.md, repository-audit.md
+├── frontend/{app,lib}/
+│   ├── package.json / package-lock.json
+│   ├── eslint.config.mjs / tsconfig.json / next.config.ts
+│   └── Dockerfile
+├── DPO/
+│   ├── dpo_data_filtered.jsonl
+│   └── two original DPO notebooks
+├── scripts/{benchmark_inference,evaluate_translations,extract_experiments,validate_project_data}.py
+├── supabase/migrations/{202612100001_monitoring,202612110001_monitoring_history}.sql
+├── Dockerfile / docker-compose.yml / .gitignore
+├── four original SFT notebooks
+├── SyntheticDataChatGPT.json
+└── README.md
+```
 
-### Out-of-Scope Use
-- Not suitable for evaluating legal or medical content.  
-- Does not guarantee full accuracy for texts containing highly specialized terminology.  
-- Not appropriate for processing sensitive data or personally identifiable information (PII).  
+## Limitations
 
----
+- The DPO evaluation and hyperparameters are not reproducible from saved artifacts, so no DPO improvement claim is made.
+- Several evaluation outputs do not preserve an exact dataset revision, split fingerprint, or sample count.
+- Synthetic data retained counts and contamination checks are incomplete.
+- A public checkpoint listing is not proof of a deployed service; free CPU hosting may have slow cold starts and constrained memory.
+- Long inputs are rejected when they exceed configured token limits; they are not silently truncated.
+- Translation can lose nuance or mishandle names and domain-specific terminology. Do not submit sensitive or safety-critical text.
+- This repository does not claim the frontend/backend are deployed or production-ready.
 
-## Bias, Risks, and Limitations
+## References
 
-- The training data originates from open-source corpora, which may introduce stylistic or domain bias.  
-- The model may produce incorrect translations in cases such as:  
-  - ambiguous sentences  
-  - culturally specific expressions  
-  - very long or structurally complex sentences  
-- Some translations may lose nuance, tone, or contextual meaning.
-
-### Recommendations
-Users should manually review the translations when used in professional, safety-critical, or high-importance scenarios.
-
----
-
-## How to Get Started
-
-```python
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
-
-model_name = "tnguyen20604/vit5-translation-vi2en-v2.3"
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
-
-text = "Tôi yêu học máy."
-inputs = tokenizer(text, return_tensors="pt")
-outputs = model.generate(**inputs)
-
-print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+- [VietAI ViT5-base](https://huggingface.co/VietAI/vit5-base)
+- [ViT5 Translation v2.3](https://huggingface.co/nguyentran206/vit5-translation-vi2en-v2.3)
+- [mix-en-vi-500k dataset](https://huggingface.co/datasets/Eugenememe/mix-en-vi-500k)
+- [TRL documentation](https://huggingface.co/docs/trl)
+- [DPO paper](https://arxiv.org/abs/2305.18290)
+- [SacreBLEU](https://github.com/mjpost/sacrebleu)
